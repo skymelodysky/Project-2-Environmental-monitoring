@@ -2,10 +2,9 @@ import digitalio
 import time
 import board
 if board.board_id in ("wiznet_w55rp20_evb_pico", "wiznet_w6300_evb_pico2"):
-    import wiznet
+    import wiznet 
 
 import busio
-import adafruit_dht
 
 from adafruit_wiznet5k.adafruit_wiznet5k import *
 import adafruit_wiznet5k.adafruit_wiznet5k_socketpool as socketpool
@@ -60,34 +59,9 @@ print("MAC Address:", [hex(i) for i in eth.mac_address])
 print("My IP address is:", eth.pretty_ip(eth.ip_address))
 
 
-def connected(clinet):
-    print("Connected to Adafruit IO!")
-    io.subscribe(group_key=group_name)
-
-def disconnected(clinet):
-    # This method is called when the mqtt_client disconnects
-    # from the broker.
-    print("Disconnected from Adafruit IO!")
-
-def subscribe(client, userdata, topic, granted_qos):
-    # This method is called when the client subscribes to a new feed.
-    print("Subscribed to {0} with QOS level {1}".format(topic, granted_qos))
-    
-def message(client, topic, message):
-    # Method callled when a client's subscribed feed has a new value.
-    print("New message on topic {0}: {1}".format(topic, message))
-
-def on_led_msg(client, topic, message):
-    # Method callled when a client's subscribed feed has a new value.
-    print("New message on topic {0}: {1}".format(topic, message))
-    if message == "1":
-        led.value = True
-    elif message == "0":
-        led.value = False
-    else:
-        print("Unexpected message on LED feed")
-
 pool = socketpool.SocketPool(eth)
+
+
 
 # Initialize a new MQTT Client object
 mqtt_client = MQTT.MQTT(
@@ -97,17 +71,6 @@ mqtt_client = MQTT.MQTT(
     socket_pool=pool,
     is_ssl=False,
 )
-
-# Initialize an Adafruit IO MQTT Client
-io = IO_MQTT(mqtt_client)
-
-# Setup the callback methods above
-io.on_connect = connected
-io.on_disconnect = disconnected
-io.on_message = message
-io.on_subscribe = subscribe
-
-
 
 def connected(client, userdata, flags, rc):
     print("Connected to MQTT broker!")
@@ -124,11 +87,6 @@ def publish(client, userdata, topic, pid):
     if userdata is not None:
         print("Published User data:", userdata)
 
-# set up the feed
-temp_feed = secrets["aio_username"] + "/feeds/Temperature"
-humi_feed = secrets["aio_username"] + "/feeds/Humidity"
-form_feed = secrets["aio_username"] + "/feeds/Formaldehyde"
-
 
 # Assign MQTT callback functions
 mqtt_client.on_connect = connected
@@ -139,6 +97,12 @@ mqtt_client.on_publish = publish
 # Connect to the MQTT broker
 print("Connecting to MQTT broker...")
 mqtt_client.connect()
+
+# set up the feed
+temp_feed = secrets["aio_username"] + "/feeds/Temperature"
+humi_feed = secrets["aio_username"] + "/feeds/Humidity"
+form_feed = secrets["aio_username"] + "/feeds/Formaldehyde"
+
 
 #SFA30 device using UART
 SFA30 = busio.UART(board.GP0, board.GP1,baudrate = 115200, bits = 8, parity = None, stop = 1)
@@ -225,3 +189,4 @@ while True:
     else:
         print("Failed to retrieve valid readings.")
     time.sleep(3)  # Wait before the next reading
+
